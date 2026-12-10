@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8f7fb">
+<title>팔페스 랜덤채팅</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans KR", sans-serif;
+  background: #f8f7fb;
+  color: #292733;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+header {
+  height: 70px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+  border-bottom: 1px solid #eeeaf2;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: 800;
+  color: #7657b7;
+}
+
+.header-sub {
+  color: #999;
+  font-size: 12px;
+}
+
+main {
+  width: 100%;
+  max-width: 680px;
+  margin: 45px auto;
+  padding: 0 20px;
+}
+
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+}
+
+.title {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.title h1 {
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+.title p {
+  color: #92909b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.card {
+  background: white;
+  border: 1px solid #eeeaf2;
+  border-radius: 17px;
+  padding: 25px;
+  margin-bottom: 18px;
+}
+
+.card h3 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.description {
+  font-size: 12px;
+  color: #9995a2;
+  margin-bottom: 17px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.tag {
+  padding: 10px 15px;
+  border: 1px solid #e9e5ef;
+  background: white;
+  color: #77717f;
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+.tag.selected {
+  background: #eee8fa;
+  color: #7657b7;
+  border-color: #b8a3e2;
+  font-weight: bold;
+}
+
+.tag.danger.selected {
+  background: #fff0f0;
+  color: #d65e65;
+  border-color: #e9a4a8;
+}
+
+.primary {
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 11px;
+  background: #8060bf;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  margin-top: 12px;
+}
+
+.primary:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #f0edf5;
+  color: #70677f;
+}
+
+.notice {
+  font-size: 12px;
+  color: #9995a2;
+  text-align: center;
+  line-height: 1.8;
+  margin-top: 18px;
+}
+
+.status {
+  text-align: center;
+  padding: 35px 15px;
+}
+
+.status-icon {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.status h2 {
+  font-size: 22px;
+}
+
+.status p {
+  color: #9995a2;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.chat-box {
+  background: white;
+  border: 1px solid #eeeaf2;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 17px;
+  border-bottom: 1px solid #eeeaf2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-header strong {
+  color: #7657b7;
+}
+
+.chat-header span {
+  font-size: 12px;
+  color: #999;
+}
+
+.messages {
+  height: 340px;
+  overflow-y: auto;
+  padding: 18px;
+  background: #fcfbfd;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.message {
+  max-width: 80%;
+  padding: 11px 14px;
+  border-radius: 13px;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.other {
+  background: #eeeaf5;
+  align-self: flex-start;
+}
+
+.mine {
+  background: #8060bf;
+  color: white;
+  align-self: flex-end;
+}
+
+.chat-input {
+  display: flex;
+  padding: 12px;
+  gap: 8px;
+  background: white;
+}
+
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e9e5ef;
+  border-radius: 9px;
+  padding: 12px;
+  outline: none;
+}
+
+.chat-input button {
+  border: 0;
+  background: #8060bf;
+  color: white;
+  border-radius: 9px;
+  padding: 0 17px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.actions button {
+  flex: 1;
+  padding: 13px;
+  border: 1px solid #e9e5ef;
+  border-radius: 10px;
+  background: white;
+  color: #766d81;
+  font-size: 13px;
+}
+
+.actions .end {
+  color: #d65e65;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  font-size: 11px;
+  color: #aaa5b1;
+}
+
+@media (max-width: 480px) {
+  main {
+    margin-top: 28px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .title h1 {
+    font-size: 23px;
+  }
+
+  .messages {
+    height: 55vh;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">팔페스 랜덤채팅</div>
+  <div class="header-sub">PALPES CHAT</div>
+</header>
+
+<main>
+
+<!-- 관심사 및 지뢰 선택 화면 -->
+<section id="selectScreen" class="screen active">
+
+  <div class="title">
+    <h1>새로운 대화를 시작해 볼까요?</h1>
+    <p>
+      관심사를 선택하고<br>
+      나와 잘 맞는 대화 상대를 찾아보세요.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>♡ 관심사</h3>
+    <p class="description">
+      대화하고 싶은 주제를 선택해 주세요. 여러 개 선택할 수 있어요.
+    </p>
+
+    <div class="tags" id="interests">
+      <button class="tag">일상</button>
+      <button class="tag">음악</button>
+      <button class="tag">영화</button>
+      <button class="tag">애니메이션</button>
+      <button class="tag">게임</button>
+      <button class="tag">스포츠</button>
+      <button class="tag">아이돌</button>
+      <button class="tag">책</button>
+      <button class="tag">여행</button>
+      <button class="tag">취미</button>
+      <button class="tag">덕질</button>
+      <button class="tag">잡담</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>✕ 지뢰</h3>
+    <p class="description">
+      대화에서 피하고 싶은 주제를 선택해 주세요.
+    </p>
+
+    <div class="tags" id="avoid">
+      <button class="tag danger">정치</button>
+      <button class="tag danger">종교</button>
+      <button class="tag danger">스포일러</button>
+      <button class="tag danger">욕설</button>
+      <button class="tag danger">과도한 사생활 질문</button>
+      <button class="tag danger">논쟁</button>
+    </div>
+  </div>
+
+  <button class="primary" onclick="startMatching()">
+    랜덤 매칭 시작하기
+  </button>
+
+  <p class="notice">
+    현재 테스트 모드입니다.<br>
+    실제 다른 사용자와 연결되지 않으며 개인정보와 위치정보를 수집하지 않습니다.
+  </p>
+
+</section>
+
+
+<!-- 대기 화면 -->
+<section id="waitingScreen" class="screen">
+
+  <div class="card status">
+    <div class="status-icon">🔎</div>
+    <h2>상대를 찾고 있어요.</h2>
+    <p>
+      선택한 관심사를 바탕으로<br>
+      테스트 상대를 연결하고 있습니다.
+    </p>
+
+    <button class="primary secondary"
+      onclick="cancelMatching()">
+      취소하기
+    </button>
+  </div>
+
+</section>
+
+
+<!-- 채팅 화면 -->
+<section id="chatScreen" class="screen">
+
+  <div class="title">
+    <h1>대화가 시작됐어요!</h1>
+    <p>편안하고 즐거운 대화를 나눠 보세요.</p>
+  </div>
+
+  <div class="chat-box">
+
+    <div class="chat-header">
+      <div>
+        <strong>익명의 테스트 상대</strong>
+        <span> · 테스트 모드</span>
+      </div>
+      <span>● 연결됨</span>
+    </div>
+
+    <div class="messages" id="messages">
+    </div>
+
+    <form class="chat-input" id="chatForm">
+      <input
+        id="messageInput"
+        type="text"
+        maxlength="500"
+        placeholder="메시지를 입력하세요."
+        autocomplete="off"
+      >
+      <button type="submit">전송</button>
+    </form>
+
+  </div>
+
+  <div class="actions">
+    <button onclick="nextPartner()">다음 상대</button>
+    <button class="end" onclick="endChat()">채팅 종료</button>
+  </div>
+
+  <p class="notice">
+    테스트 메시지는 현재 브라우저 안에서만 표시됩니다.
+  </p>
+
+</section>
+
+</main>
+
+<footer>
+  PALPES RANDOM CHAT · TEST VERSION
+</footer>
+
+
+<script>
+const screens = [
+  "selectScreen",
+  "waitingScreen",
+  "chatScreen"
+];
+
+let selectedInterests = [];
+let selectedAvoid = [];
+let matchTimer = null;
+let active = false;
+
+function showScreen(id) {
+  screens.forEach(screen => {
+    document.getElementById(screen)
+      .classList.remove("active");
+  });
+
+  document.getElementById(id)
+    .classList.add("active");
+}
+
+// 관심사 선택
+document.querySelectorAll("#interests .tag")
+.forEach(button => {
+  button.addEventListener("click", () => {
+    button.classList.toggle("selected");
+    selectedInterests = [
+      ...document.querySelectorAll(
+        "#interests .tag.selected"
+      )
+    ].map(tag => tag.textContent);
+  });
+});
+
+// 지뢰 선택
+document.querySelectorAll("#avoid .tag")
+.forEach(button => {
+  button.addEventListener("click", () => {
+    button.classList.toggle("selected");
+    selectedAvoid = [
+      ...document.querySelectorAll(
+        "#avoid .tag.selected"
+      )
+    ].map(tag => tag.textContent);
+  });
+});
+
+// 매칭 시작
+function startMatching() {
+  if (selectedInterests.length === 0) {
+    alert("관심사를 하나 이상 선택해 주세요!");
+    return;
+  }
+
+  showScreen("waitingScreen");
+
+  matchTimer = setTimeout(() => {
+    connectTestPartner();
+  }, 1500);
+}
+
+// 테스트 상대 연결
+function connectTestPartner() {
+  active = true;
+  showScreen("chatScreen");
+
+  const messages = document.getElementById("messages");
+  messages.innerHTML = "";
+
+  addMessage(
+    "안녕하세요! 테스트 상대입니다. 어떤 이야기를 해볼까요?",
+    false
+  );
+}
+
+// 메시지 추가
+function addMessage(text, mine) {
+  const messages = document.getElementById("messages");
+  const bubble = document.createElement("div");
+
+  bubble.className = "message " +
+    (mine ? "mine" : "other");
+
+  bubble.textContent = text;
+
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// 메시지 전송
+document.getElementById("chatForm")
+.addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (!active) return;
+
+  const input = document.getElementById("messageInput");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, true);
+  input.value = "";
+
+  // 테스트용 자동 응답
+  setTimeout(() => {
+    if (!active) return;
+
+    addMessage(
+      "메시지를 확인했어요! 현재는 테스트 모드입니다.",
+      false
+    );
+  }, 700);
+});
+
+// 다음 상대
+function nextPartner() {
+  if (!confirm("현재 대화를 종료하고 다음 상대를 찾을까요?")) {
+    return;
+  }
+
+  active = false;
+  startMatching();
+}
+
+// 채팅 종료
+function endChat() {
+  active = false;
+  showScreen("selectScreen");
+}
+
+// 매칭 취소
+function cancelMatching() {
+  clearTimeout(matchTimer);
+  active = false;
+  showScreen("selectScreen");
+}
+
+</script>
+
+</body>
+</html>
